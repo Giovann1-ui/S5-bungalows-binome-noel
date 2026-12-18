@@ -22,6 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 3 | 18/12 15h39 | 2 | R5 | `be1573f` | 15 juillet 2027 : coefficient 150 %, nuit Vanille 180 000 → 270 000 Ar ; bornes de saisons testées | Calcul par nuit, y compris au passage décembre-janvier |
 | 4 | 18/12 15h43 | 2 | R6 | `8e306af` | Jeudi 4 février : 180 000 Ar ; vendredi 5 février : 216 000 Ar ; vendredi 16 juillet : 324 000 Ar | Saison et week-end multipliés avant l’arrondi |
 | 5 | 18/12 16h04 | 2 | R7 | `71a6c09` | 4 nuits à Noël refusées ; 5 nuits acceptées ; 2 nuits dont une haute saison refusées ; une nuit basse saison acceptée | Le 1er janvier est inclus ; R2 et R7 peuvent afficher leurs refus ensemble |
+| 6 | 18/12 16h25 | 3 | R13 (seuils haute saison R14) | À renseigner après commit | Rakoto : 14 jours = 0 %, 7 jours = 30 %, 5 jours = 70 % ; haute saison : 13 jours = 70 % | Remboursement, reste dû, arrondi et refus vérifiés |
 
 ## Relectures croisées
 

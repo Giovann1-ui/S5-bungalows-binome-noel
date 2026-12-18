@@ -31,6 +31,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 2. J'ai travaillé la disponibilité avec les bornes de séjour : un départ et une arrivée le même jour ne se chevauchent pas, car le jour du départ n'est pas une nuit occupée.
 3. Je peux expliquer R2 : deux séjours se chevauchent si `arrivee_existante < depart_demande` et `depart_existant > arrivee_demande`. Seules les réservations confirmées et les fermetures bloquent.
 4. R7 fixe un minimum de 5 nuits si une nuit tombe du 24 décembre au 1er janvier inclus, de 3 nuits si une nuit est en haute saison, et d'une nuit dans les autres cas.
+5. Pour R13, la pénalité est calculée sur le net ; le remboursement et le reste dû dépendent de la somme déjà versée.
 
 ## Déclaration
 

@@ -88,6 +88,31 @@ Flight::route('POST /devis', function () {
     page(compact('saisie', 'jour', 'resultat'));
 });
 //   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /annuler/@id', function ($id) {
+    $jour = jourDuFormulaire();
+    $resultat = DevisController::annuler((int) $id, $jour);
+
+    if (!empty($resultat['erreurs'])) {
+        page([
+            'jour' => $jour,
+            'message' => [
+                'type' => 'erreur',
+                'texte' => implode(' ', $resultat['erreurs']),
+            ],
+        ]);
+        return;
+    }
+
+    page([
+        'jour' => $jour,
+        'message' => [
+            'type' => 'ok',
+            'texte' => 'Réservation annulée. Pénalité (' . $resultat['pourcentage'] . ' %) : '
+                . number_format($resultat['penalite'], 0, ',', ' ') . ' Ar ; remboursement : '
+                . number_format($resultat['remboursement'], 0, ',', ' ') . ' Ar ; reste dû : '
+                . number_format($resultat['reste_du'], 0, ',', ' ') . ' Ar.',
+        ],
+    ]);
+});
 
 Flight::start();
