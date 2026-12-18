@@ -19,7 +19,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12h00 | 1 | R1 | 1768192 | Baobab 2/0 : prix 250 000 Ar, accepte | |
-| 2 | 18/12 13h54 | 1 | R2 | | | |
+| 2 | 18/12 13h54 | 1 | R2 | 87875e0 | | |
 | 3 | | | | | | |
 
 ## Relectures croisées
@@ -28,7 +28,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | `fa848eb` (R3, R4 de Harena) | Capacité (arrondi avec `intdiv`), durée et adulte corrects, refus cumulés, 13 essais OK. À améliorer : un nombre d'enfants négatif n'est pas refusé, messages sans accents, plantage si la date est fausse (garde-fou ajouté depuis). | À renseigner après le commit |
 | 2 | | | |
 | 3 | | | |
 

@@ -76,6 +76,9 @@ verifier('Ylang 1 adulte + 2 enfants : accepte (1 + 1 = 2)',
 verifier('Ylang 1 adulte + 3 enfants : refus (1 + 2 = 3)',
     Sejour::erreurs($ylang, '2027-02-10', '2027-02-13', 1, 3), 1, ['capacit']);
 
+verifier('Date fausse (30 fevrier) : refus, sans plantage',
+    Sejour::erreurs($vanille, '2027-02-30', '2027-03-04', 2, 0), 1, ['invalide']);
+
 verifier('Bungalow inconnu : refus',
     Sejour::erreurs(null, '2027-02-10', '2027-02-13', 2, 0), 1, ['inconnu']);
 

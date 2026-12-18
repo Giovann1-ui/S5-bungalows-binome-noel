@@ -28,7 +28,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | `1768192`, `87875e0` (R1, R2 de Giovanni) | R2 correct : bornes `<` et `>` (départ = arrivée accepté), statut `CONFIRMEE`, fermetures, réservation à ignorer, paramètres liés. R1 à corriger : `date_create` accepte `2027-02-30` et `2027-2-5`, utiliser `Dates::lire` ; l'arrivée dans le passé n'est pas refusée. | À renseigner après le commit |
 | 2 | | | |
 | 3 | | | |
 

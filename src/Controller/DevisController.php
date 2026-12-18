@@ -7,6 +7,7 @@ namespace Bungalows\Controller;
 
 use PDO;
 use Bungalows\Base;
+use Bungalows\Sejour;
 
 final class DevisController
 {
@@ -15,14 +16,28 @@ final class DevisController
         $db = Base::ouvrir();
         $listeBungalows = $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
         $prix = null;
+        $bungalow = null;
         for ($i = 0; $i < count($listeBungalows); $i++) {
             if ($listeBungalows[$i]['id'] == $saisie['id_bungalow']) {
                 $prix = $listeBungalows[$i]['prix_base'];
+                $bungalow = $listeBungalows[$i];
             }
         }
 
         if ($prix === null) {
             return ['erreurs' => ['Numéro de bungalow inexistant']];
+        }
+
+        // R3 (capacité) et R4 (durée, adulte) : les refus s'affichent ensemble
+        $erreurs = Sejour::erreurs(
+            $bungalow,
+            (string) $saisie['arrivee'],
+            (string) $saisie['depart'],
+            (int) $saisie['adultes'],
+            (int) $saisie['enfants']
+        );
+        if ($erreurs !== []) {
+            return ['erreurs' => $erreurs];
         }
 
         if (!self::estDisponible(

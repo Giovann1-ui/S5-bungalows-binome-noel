@@ -13,6 +13,11 @@ final class Sejour
             return ['Bungalow inconnu.'];
         }
 
+        // garde-fou : Dates::lire renvoie null pour une date fausse (ex. 2027-02-30)
+        if (Dates::lire($arrivee) === null || Dates::lire($depart) === null) {
+            return ['Dates invalides (format AAAA-MM-JJ attendu).'];
+        }
+
         $erreurs = [];
 
         // duree
