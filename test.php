@@ -8,6 +8,7 @@ use Bungalows\Base;
 use Bungalows\Paiement;
 use Bungalows\Remise;
 use Bungalows\Sejour;
+use Bungalows\Controller\DevisController;
 
 $ylang   = ['id' => 1, 'nom' => 'Ylang',   'capacite' => 2];
 $vanille = ['id' => 2, 'nom' => 'Vanille', 'capacite' => 4];
@@ -187,6 +188,45 @@ egal('Arrivee dans 6 jours : net entier', Paiement::acompte(1000000, '2027-01-01
 egal('Arrivee dans 7 jours : 30 %', Paiement::acompte(1000000, '2027-01-01', '2027-01-08'), 300000);
 egal('Arrivee le jour meme : net entier', Paiement::acompte(500000, '2027-01-01', '2027-01-01'), 500000);
 egal('Acompte plafonne au net (net de 500)', Paiement::acompte(500, $jour, '2027-06-01'), 500);
+// --- R7 : durée minimale selon les nuits du séjour ---
+$db = Base::enMemoire();
+$db->exec(file_get_contents(__DIR__ . '/seed.sql'));
+$demande = static function (string $arrivee, string $depart): array {
+    return [
+        'id_bungalow' => 2,
+        'nom_client' => 'Test',
+        'email' => 'test@exemple.mg',
+        'arrivee' => $arrivee,
+        'depart' => $depart,
+        'adultes' => 2,
+        'enfants' => 0,
+    ];
+};
+$erreursDevis = static function (string $arrivee, string $depart) use ($db, $demande): array {
+    return DevisController::calculer($demande($arrivee, $depart), '2026-12-18', $db)['erreurs'];
+};
+
+verifier('R7 : 4 nuits à Noël refusées (minimum 5)',
+    $erreursDevis('2027-12-24', '2027-12-28'), 1, ['5 nuits']);
+
+verifier('R7 : le 1er janvier compte dans la période de 5 nuits',
+    $erreursDevis('2027-12-29', '2028-01-02'), 1, ['5 nuits']);
+
+verifier('R7 : 5 nuits incluant Noël acceptées',
+    $erreursDevis('2027-12-24', '2027-12-29'), 0);
+
+verifier('R7 : 2 nuits dont une en haute saison refusées (minimum 3)',
+    $erreursDevis('2027-07-14', '2027-07-16'), 1, ['3 nuits']);
+
+verifier('R7 : 3 nuits en haute saison acceptées',
+    $erreursDevis('2027-07-14', '2027-07-17'), 0);
+
+verifier('R7 : une nuit en basse saison acceptée',
+    $erreursDevis('2027-04-30', '2027-05-01'), 0);
+
+$db->exec("INSERT INTO fermeture (id_bungalow, debut, fin) VALUES (2, '2027-07-15', '2027-07-18')");
+verifier('R7 + R2 : refus minimum et fermeture affichés ensemble',
+    $erreursDevis('2027-07-14', '2027-07-16'), 2, ['3 nuits', 'fermé']);
 
 echo PHP_EOL . ($echecs === 0 ? 'Tous les tests passent.' : "$echecs test(s) en echec.") . PHP_EOL;
 exit($echecs === 0 ? 0 : 1);

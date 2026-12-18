@@ -7,13 +7,14 @@ namespace Bungalows\Controller;
 
 use PDO;
 use Bungalows\Base;
+use Bungalows\Dates;
 use Bungalows\Sejour;
 
 final class DevisController
 {
-    public static function calculer($saisie, $jour): array
+    public static function calculer(array $saisie, string $jour, ?PDO $db = null): array
     {
-        $db = Base::ouvrir();
+        $db ??= Base::ouvrir();
         $listeBungalows = $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
         $prix = null;
         $bungalow = null;
@@ -40,19 +41,47 @@ final class DevisController
             return ['erreurs' => $erreurs];
         }
 
+        $nuits = Dates::nuits((string) $saisie['arrivee'], (string) $saisie['depart']);
+        $erreurs = [];
+        $minimum = self::nuitsMinimum($nuits);
+        if (count($nuits) < $minimum) {
+            $erreurs[] = "Séjour trop court : minimum $minimum nuits.";
+        }
+
         if (!self::estDisponible(
             $db,
             (int) $saisie['id_bungalow'],
             (string) $saisie['arrivee'],
             (string) $saisie['depart']
         )) {
-            return ['erreurs' => ['Bungalow occupé ou période fermée']];
+            $erreurs[] = 'Bungalow occupé ou période fermée.';
+        }
+
+        if ($erreurs !== []) {
+            return ['erreurs' => $erreurs];
+        }
+
+        $coefficients = self::getAllCoefficientsSejour($saisie);
+        $detail = [];
+        $total = 0;
+        foreach ($nuits as $index => $nuit) {
+            $coefficient = $coefficients[$index];
+            $coefficientWeekEnd = in_array(
+                (int) Dates::lire($nuit)->format('N'),
+                [5, 6],
+                true
+            ) ? 120 : 100;
+            $prixNuit = intdiv((int) $prix * $coefficient * $coefficientWeekEnd + 5000, 10000);
+            $mentionWeekEnd = $coefficientWeekEnd === 120 ? ', 120 % week-end' : '';
+            $detail[] = [$nuit . ' (' . $coefficient . ' % saison' . $mentionWeekEnd . ')', $prixNuit];
+            $total += $prixNuit;
         }
 
         return [
             'erreurs' => [],
-            'prix' => (int) $prix,
-            'lignes' => [['Prix de base par nuit', (int) $prix]],
+            'prix' => $total,
+            'lignes' => [['Total des nuitées (saison et week-end)', $total]],
+            'detail' => $detail,
             'reservable' => false,
         ];
     }
@@ -99,5 +128,50 @@ final class DevisController
         $stmt->execute($parametres);
 
         return (int) $stmt->fetchColumn() === 0;
+    }
+
+    public static function coefficientSaison(string $date): int
+    {
+        if (Dates::lire($date) === null) {
+            throw new \InvalidArgumentException('Date de saison invalide : format AAAA-MM-JJ attendu.');
+        }
+
+        $moisJour = substr($date, 5);
+        if (($moisJour >= '07-15' && $moisJour <= '09-15')
+            || $moisJour >= '12-15'
+            || $moisJour <= '01-05') {
+            return 150;
+        }
+
+        if (($moisJour >= '05-01' && $moisJour <= '07-14')
+            || ($moisJour >= '09-16' && $moisJour <= '11-30')) {
+            return 120;
+        }
+
+        return 100;
+    }
+
+    public static function getAllCoefficientsSejour($resultat): array
+    {
+        $nuits = Dates::nuits((string) $resultat['arrivee'], (string) $resultat['depart']);
+        return array_map(self::coefficientSaison(...), $nuits);
+    }
+
+    private static function nuitsMinimum(array $nuits): int
+    {
+        foreach ($nuits as $nuit) {
+            $moisJour = substr($nuit, 5);
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                return 5;
+            }
+        }
+
+        foreach ($nuits as $nuit) {
+            if (self::coefficientSaison($nuit) === 150) {
+                return 3;
+            }
+        }
+
+        return 1;
     }
 }

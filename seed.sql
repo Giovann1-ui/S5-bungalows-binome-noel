@@ -17,3 +17,17 @@ INSERT INTO reservation (id_bungalow, nom_client, email, arrivee, depart, adulte
  (3, 'Randria Faly', 'faly@exemple.mg', '2026-02-16', '2026-02-19', 3, 1, 'CONFIRMEE', 712500, 18000, 214000, '2026-01-10'),
  (3, 'Randria Faly', 'faly@exemple.mg', '2026-05-11', '2026-05-14', 4, 0, 'CONFIRMEE', 855000, 24000, 257000, '2026-04-01'),
  (3, 'Randria Faly', 'faly@exemple.mg', '2026-09-07', '2026-09-10', 4, 2, 'CONFIRMEE', 1125000, 24000, 338000, '2026-08-01');
+
+-- **Saison**, selon la date de chaque nuit : <br>• **haute (150 %)** : du 15 juillet au 15 septembre, et du 15 décembre au 5 janvier ; <br>• **moyenne (120 %)** : du 1er mai au 14 juillet, et du 16 septembre au 30 novembre ; <br>• **basse (100 %)** : le reste (6 janvier au 30 avril, 1er au 14 décembre). Bornes incluses.
+INSERT INTO saison (date_debut, date_fin, pct_prix) VALUES
+    ('2026-01-06', '2026-04-30', 100),
+    ('2026-05-01', '2026-07-14', 120),
+    ('2026-07-15', '2026-09-15', 150),
+    ('2026-09-16', '2026-11-30', 120),
+    ('2026-12-01', '2026-12-14', 100),
+    ('2026-12-15', '2027-01-05', 150);
+
+--
+-- nuits → prix de chaque nuit → sous-total
+--       → remise de durée ?  remise de fidélité (sauf haute saison) ? → la plus forte
+--       → net → taxe → total → acompte
