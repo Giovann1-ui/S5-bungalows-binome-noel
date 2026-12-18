@@ -113,6 +113,85 @@ final class DevisController
         ];
     }
 
+    public static function annuler(int $id, string $jour, ?PDO $db = null): array
+    {
+        if (Dates::lire($jour) === null) {
+            return ['erreurs' => ['Date d’annulation invalide.']];
+        }
+
+        $db ??= Base::ouvrir();
+        $db->beginTransaction();
+        try {
+            $stmt = $db->prepare('SELECT * FROM reservation WHERE id = :id');
+            $stmt->execute(['id' => $id]);
+            $reservation = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($reservation === false) {
+                $db->rollBack();
+                return ['erreurs' => ['Réservation inconnue.']];
+            }
+            if ($reservation['statut'] === 'ANNULEE') {
+                $db->rollBack();
+                return ['erreurs' => ['Réservation déjà annulée.']];
+            }
+            if ($jour >= $reservation['depart']) {
+                $db->rollBack();
+                return ['erreurs' => ['Le séjour est terminé ; annulation refusée.']];
+            }
+
+            $joursAvant = Dates::ecartJours($jour, $reservation['arrivee']);
+            $hauteSaison = self::coefficientSaison($reservation['arrivee']) === 150;
+            if ($joursAvant >= ($hauteSaison ? 28 : 14)) {
+                $pourcentage = 0;
+            } elseif ($joursAvant >= ($hauteSaison ? 14 : 7)) {
+                $pourcentage = 30;
+            } elseif ($joursAvant >= ($hauteSaison ? 4 : 2)) {
+                $pourcentage = 70;
+            } else {
+                $pourcentage = 100;
+            }
+
+            $net = (int) $reservation['net'];
+            $verse = (int) $reservation['verse'];
+            $penalite = intdiv($net * $pourcentage + 50, 100);
+            $remboursement = max(0, $verse - $penalite);
+            $resteDu = max(0, $penalite - $verse);
+
+            $update = $db->prepare(
+                "UPDATE reservation
+                 SET statut = 'ANNULEE',
+                     penalite = :penalite,
+                     remboursement = :remboursement,
+                     annulee_le = :jour
+                 WHERE id = :id AND statut = 'CONFIRMEE'"
+            );
+            $update->execute([
+                'penalite' => $penalite,
+                'remboursement' => $remboursement,
+                'jour' => $jour,
+                'id' => $id,
+            ]);
+            if ($update->rowCount() !== 1) {
+                $db->rollBack();
+                return ['erreurs' => ['La réservation n’a pas pu être annulée.']];
+            }
+
+            $db->commit();
+            return [
+                'erreurs' => [],
+                'pourcentage' => $pourcentage,
+                'penalite' => $penalite,
+                'remboursement' => $remboursement,
+                'reste_du' => $resteDu,
+            ];
+        } catch (\Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
     public static function estDisponible(
         PDO $db,
         int $idBungalow,
