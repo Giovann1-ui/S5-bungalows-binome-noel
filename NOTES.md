@@ -77,3 +77,14 @@ Remboursement = `max(0, versé − pénalité)`. Reste dû = `max(0, pénalité 
 Symptôme : dans `Reservation::reserver`, après un premier refus, la demande suivante échouait avec « cannot start a transaction within a transaction ».
 Cause : `PDO::inTransaction()` renvoie `false` quand la transaction est ouverte avec `exec('BEGIN IMMEDIATE')`, donc le `finally` sautait le `ROLLBACK` et la transaction restait ouverte. Les premiers tests utilisaient aussi `inTransaction()` et passaient à tort.
 Correction : un indicateur `$termine` : si le `COMMIT` n'a pas eu lieu, on fait toujours `ROLLBACK`. Les tests essaient maintenant d'ouvrir un nouveau `BEGIN IMMEDIATE` pour prouver que la transaction est fermée.
+
+## Captures d'écran
+
+Prises avec la date du jour simulée au 18 décembre 2026, sur une base neuve (données de `seed.sql`).
+
+| Capture | Contenu |
+|---|---|
+| [`captures/1-devis.png`](captures/1-devis.png) | Devis accepté : Vanille du 8 au 13 février 2027, Rakoto (remise de fidélité 5 %, net 889 200 Ar, acompte 267 000 Ar), détail nuit par nuit |
+| [`captures/2-refus.png`](captures/2-refus.png) | Refus : Ylang pour 2 adultes et 1 enfant (capacité dépassée) |
+| [`captures/3-reservation.png`](captures/3-reservation.png) | Réservation n°11 enregistrée, acompte de 267 000 Ar versé |
+| [`captures/4-annulation.png`](captures/4-annulation.png) | Annulation le 31 janvier 2027 : pénalité 30 % (266 760 Ar), remboursement 240 Ar, réservation barrée dans la liste |
