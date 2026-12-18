@@ -4,6 +4,9 @@ declare(strict_types=1);
 // Lancer : php test.php   (depuis la racine du projet)
 require __DIR__ . '/vendor/autoload.php';
 
+use Bungalows\Base;
+use Bungalows\Paiement;
+use Bungalows\Remise;
 use Bungalows\Sejour;
 
 $ylang   = ['id' => 1, 'nom' => 'Ylang',   'capacite' => 2];
@@ -81,6 +84,109 @@ verifier('Date fausse (30 fevrier) : refus, sans plantage',
 
 verifier('Bungalow inconnu : refus',
     Sejour::erreurs(null, '2027-02-10', '2027-02-13', 2, 0), 1, ['inconnu']);
+
+// =====================================================================
+// Niveau 2 : Remise (R8, R9, R10) et Paiement (R11, R12)
+// =====================================================================
+
+/** Compare une valeur obtenue à la valeur attendue. */
+function egal(string $titre, mixed $obtenu, mixed $attendu): void
+{
+    global $echecs;
+    $ok = $obtenu === $attendu;
+    if (!$ok) {
+        $echecs++;
+    }
+    echo ($ok ? '[OK]   ' : '[ECHEC] ') . $titre;
+    if (!$ok) {
+        echo '  -> obtenu ' . json_encode($obtenu, JSON_UNESCAPED_UNICODE)
+            . ', attendu ' . json_encode($attendu, JSON_UNESCAPED_UNICODE);
+    }
+    echo PHP_EOL;
+}
+
+echo PHP_EOL . '--- Remise : sejours termines (base en memoire + seed.sql) ---' . PHP_EOL;
+$db = Base::enMemoire();
+$db->exec(file_get_contents(__DIR__ . '/seed.sql'));
+$jour = '2026-12-18';
+
+egal('Rakoto : 2 sejours termines (celui de janvier 2027 est futur)',
+    Remise::compterSejoursTermines($db, 'rakoto@exemple.mg', $jour), 2);
+egal('Faly : 5 sejours termines (celui de fevrier 2027 est futur)',
+    Remise::compterSejoursTermines($db, 'faly@exemple.mg', $jour), 5);
+egal('Rasoa : 0 sejour termine',
+    Remise::compterSejoursTermines($db, 'rasoa@exemple.mg', $jour), 0);
+egal('Client inconnu : 0',
+    Remise::compterSejoursTermines($db, 'inconnu@exemple.mg', $jour), 0);
+egal('Courriel avec espaces et majuscules ignores',
+    Remise::compterSejoursTermines($db, '  RAKOTO@Exemple.MG ', $jour), 2);
+egal('Date du jour plus tard : le sejour de janvier 2027 compte (3)',
+    Remise::compterSejoursTermines($db, 'rakoto@exemple.mg', '2027-01-14'), 3);
+egal('Depart le jour meme compte comme termine',
+    Remise::compterSejoursTermines($db, 'rakoto@exemple.mg', '2026-03-05'), 1);
+
+$db->exec("UPDATE reservation SET statut = 'ANNULEE' WHERE email = 'faly@exemple.mg' AND depart = '2026-09-10'");
+egal('Un sejour annule ne compte pas (Faly passe a 4)',
+    Remise::compterSejoursTermines($db, 'faly@exemple.mg', $jour), 4);
+
+echo PHP_EOL . '--- Remise : pourcentages (R8, R9) ---' . PHP_EOL;
+egal('6 nuits : 0 %', Remise::pourcentageDuree(6), 0);
+egal('7 nuits : 10 %', Remise::pourcentageDuree(7), 10);
+egal('13 nuits : 10 %', Remise::pourcentageDuree(13), 10);
+egal('14 nuits : 15 %', Remise::pourcentageDuree(14), 15);
+egal('1 sejour : 0 %', Remise::pourcentageFidelite(1, false), 0);
+egal('2 sejours : 5 %', Remise::pourcentageFidelite(2, false), 5);
+egal('4 sejours : 5 %', Remise::pourcentageFidelite(4, false), 5);
+egal('5 sejours : 8 %', Remise::pourcentageFidelite(5, false), 8);
+egal('Haute saison : fidelite non applicable (0 %)', Remise::pourcentageFidelite(5, true), 0);
+
+echo PHP_EOL . '--- Remise : choix de la plus forte (R10) ---' . PHP_EOL;
+egal('Aucune remise', Remise::choisir(3, 0, false), ['type' => 'aucune', 'pourcentage' => 0]);
+egal('B : 7 nuits, inconnu -> longue duree 10 %',
+    Remise::choisir(7, 0, false), ['type' => 'longue durée', 'pourcentage' => 10]);
+egal('C : 7 nuits, Faly -> longue duree 10 % bat fidelite 8 %',
+    Remise::choisir(7, 5, false), ['type' => 'longue durée', 'pourcentage' => 10]);
+egal('D : 5 nuits, Faly -> fidelite 8 %',
+    Remise::choisir(5, 5, false), ['type' => 'fidélité', 'pourcentage' => 8]);
+egal('D2 : 5 nuits, Rakoto -> fidelite 5 %',
+    Remise::choisir(5, 2, false), ['type' => 'fidélité', 'pourcentage' => 5]);
+egal('E : haute saison, Faly -> aucune',
+    Remise::choisir(5, 5, true), ['type' => 'aucune', 'pourcentage' => 0]);
+egal('F : 14 nuits -> longue duree 15 %',
+    Remise::choisir(14, 0, false), ['type' => 'longue durée', 'pourcentage' => 15]);
+egal('Egalite (10 % contre 10 %) : on garde la longue duree',
+    Remise::choisir(7, 0, false)['type'], 'longue durée');
+
+echo PHP_EOL . '--- Remise : montant (arrondi) ---' . PHP_EOL;
+egal('B : 10 % de 1 332 000 = 133 200', Remise::montant(1332000, 10), 133200);
+egal('D : 8 % de 936 000 = 74 880', Remise::montant(936000, 8), 74880);
+egal('D2 : 5 % de 936 000 = 46 800', Remise::montant(936000, 5), 46800);
+egal('F : 15 % de 3 700 000 = 555 000', Remise::montant(3700000, 15), 555000);
+egal('Arrondi 0,5 vers le haut : 5 % de 10 = 1', Remise::montant(10, 5), 1);
+egal('Arrondi vers le bas : 5 % de 9 = 0', Remise::montant(9, 5), 0);
+egal('Pourcentage 0 : remise 0', Remise::montant(1000000, 0), 0);
+
+echo PHP_EOL . '--- Paiement : taxe de sejour (R11) ---' . PHP_EOL;
+egal('A : 2 adultes, 3 nuits = 12 000', Paiement::taxe(2, 3), 12000);
+egal('B : 2 adultes, 7 nuits = 28 000', Paiement::taxe(2, 7), 28000);
+egal('D : 3 adultes, 5 nuits = 30 000', Paiement::taxe(3, 5), 30000);
+egal('F : 14 nuits, seules les 7 premieres comptent = 28 000', Paiement::taxe(2, 14), 28000);
+egal('H : 2 adultes + 2 enfants, 6 nuits = 24 000 (enfants exoneres)', Paiement::taxe(2, 6), 24000);
+egal('Huitieme nuit non taxee : 8 nuits = 7 nuits', Paiement::taxe(2, 8), Paiement::taxe(2, 7));
+
+echo PHP_EOL . '--- Paiement : acompte (R12) ---' . PHP_EOL;
+egal('A : 612 000 -> 184 000', Paiement::acompte(612000, $jour, '2027-02-04'), 184000);
+egal('B : 1 198 800 -> 360 000', Paiement::acompte(1198800, $jour, '2027-02-08'), 360000);
+egal('D : 861 120 -> 259 000', Paiement::acompte(861120, $jour, '2027-02-08'), 259000);
+egal('D2 : 889 200 -> 267 000', Paiement::acompte(889200, $jour, '2027-02-08'), 267000);
+egal('E : 1 350 000 -> 405 000 (pile un millier, pas de saut)', Paiement::acompte(1350000, $jour, '2027-07-13'), 405000);
+egal('F : 3 145 000 -> 944 000', Paiement::acompte(3145000, $jour, '2027-03-01'), 944000);
+egal('H : 1 728 000 -> 519 000', Paiement::acompte(1728000, $jour, '2027-12-28'), 519000);
+egal('G : arrivee dans 3 jours -> net entier', Paiement::acompte(2340000, '2027-02-26', '2027-03-01'), 2340000);
+egal('Arrivee dans 6 jours : net entier', Paiement::acompte(1000000, '2027-01-01', '2027-01-07'), 1000000);
+egal('Arrivee dans 7 jours : 30 %', Paiement::acompte(1000000, '2027-01-01', '2027-01-08'), 300000);
+egal('Arrivee le jour meme : net entier', Paiement::acompte(500000, '2027-01-01', '2027-01-01'), 500000);
+egal('Acompte plafonne au net (net de 500)', Paiement::acompte(500, $jour, '2027-06-01'), 500);
 
 echo PHP_EOL . ($echecs === 0 ? 'Tous les tests passent.' : "$echecs test(s) en echec.") . PHP_EOL;
 exit($echecs === 0 ? 0 : 1);
