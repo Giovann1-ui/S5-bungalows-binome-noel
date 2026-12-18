@@ -18,9 +18,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 12h00 | 1 | R1 | 1768192 | Baobab 2/0 : prix 250 000 Ar, accepte | |
-| 2 | 18/12 13h54 | 1 | R2 | 87875e0 | | |
-| 3 | | | | | | |
+| 1 | 18/12 12h00 | 1 | R1 | `1768192` | Baobab 2/0 : prix 250 000 Ar, accepte | |
+| 2 | 18/12 13h54 | 1 | R2 | `87875e0` | | |
+| 3 | 18/12 15h39 | 2 | R5 |  |  | |
 
 ## Relectures croisées
 
