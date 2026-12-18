@@ -1,7 +1,17 @@
 <?php
 $e = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $ar = fn ($n) => number_format((int) $n, 0, ',', ' ') . ' Ar';
-$s = $saisie;
+
+// echo $saisie['dateArriveeExiste'] ?? 'jhgukvjh';
+
+// donnee chargee
+$s = $saisie ?? [];
+$message = $message ?? null;
+$bungalows = $bungalows ?? [];
+$reservations = $reservations ?? [];
+$jour = $jour ?? date('Y-m-d');
+$resultat = $resultat ?? null;
+
 ?><!doctype html>
 <html lang="fr">
 <head>
@@ -50,7 +60,7 @@ $s = $saisie;
     <label>Nom du client <input name="nom_client" value="<?= $e($s['nom_client'] ?? '') ?>"></label>
     <label>Email <input name="email" value="<?= $e($s['email'] ?? '') ?>"></label>
     <label>Arrivée <input type="date" name="arrivee" value="<?= $e($s['arrivee'] ?? '') ?>"></label>
-    <label>Départ <input type="date" name="depart" value="<?= $e($s['depart'] ?? '') ?>"></label>
+    <label>Départ <input type="date" name="depart" formtarget="yy-mm-dd" value="<?= $e($s['depart'] ?? '') ?>"></label>
     <label>Date du jour (simulation) <input type="date" name="jour" value="<?= $e($jour) ?>"></label>
     <label>Adultes <input type="number" name="adultes" min="0" value="<?= $e($s['adultes'] ?? 2) ?>"></label>
     <label>Enfants (moins de 12 ans) <input type="number" name="enfants" min="0" value="<?= $e($s['enfants'] ?? 0) ?>"></label>
@@ -60,7 +70,7 @@ $s = $saisie;
 
 <?php if ($resultat): ?>
 <section>
-  <h2>Résultat</h2>
+  <h2>Résultat : <?= $ar($resultat['prix'] ?? 0) ?></h2>
   <?php if (!empty($resultat['erreurs'])): ?>
     <ul class="erreur">
       <?php foreach ($resultat['erreurs'] as $texte): ?><li><?= $e($texte) ?></li><?php endforeach; ?>

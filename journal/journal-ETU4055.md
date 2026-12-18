@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RAMBATOSON Giovanni
+**Numéro étudiant :** ETU004055
+**Binôme avec :** RAKOTOARIVONY Harena Natolotra Sarobidy (ETU004055)
 
 ## Mode d'emploi
 
@@ -18,7 +18,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
+| 1 | 18/12 12h00 | 1 | R1 |  | Baobab 2/0 : prix 250 000 Ar, accepte | |
 | 2 | | | | | | |
 | 3 | | | | | | |
 

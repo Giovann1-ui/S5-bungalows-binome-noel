@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Controller\DevisController;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -43,6 +44,25 @@ function demande(): array
     ];
 }
 
+function dateExiste(string $s): bool
+{
+    return date_create($s) !== false;
+}
+
+function verifierDateArriveeDepart(string $arrivee, string $depart): bool
+{
+    if (!dateExiste($arrivee)) {
+        return false;
+    }
+    if (!dateExiste($depart)) {
+        return false;
+    }
+    if ($arrivee >= $depart) {
+        return false;
+    }
+    return true;
+}
+
 /** Date du jour du formulaire (simulation). Par défaut : la vraie date du jour. */
 function jourDuFormulaire(): string
 {
@@ -54,6 +74,19 @@ Flight::route('GET /', fn () => page());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
+Flight::route('POST /devis', function () {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $datesValides = verifierDateArriveeDepart($saisie['arrivee'], $saisie['depart']);
+    // $db = Base::ouvrir();
+    if ($datesValides) {
+        $resultat = Bungalows\Controller\DevisController::calculer($saisie, $jour);
+    } else {
+        $resultat = ['erreurs' => ['Dates d’arrivée et de départ invalides']];
+    }
+
+    page(compact('saisie', 'jour', 'resultat'));
+});
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
