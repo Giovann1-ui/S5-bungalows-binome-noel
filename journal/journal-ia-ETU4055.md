@@ -24,6 +24,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 4 | 15h33 | Copilot (modèle non indiqué) | Adapter ma fonction dans R5 pour correspondre au resultat | Gardée et adaptée | Coefficient saisonnier calculé par mois et jour, puis appliqué au prix de chaque nuit | Bornes basse/moyenne/haute et nuit du 15 juillet 2027 vérifiées | `be1573f` |
 | 5 | 15h43 | Copilot (modèle non indiqué) | Ameliorer R6 pour les nuits du vendredi et du samedi | Gardée et adaptée | Coefficients saisonnier et week-end multipliés avant l'arrondi entier | Jeudi : 180 000 Ar ; vendredi basse saison : 216 000 Ar ; vendredi haute saison : 324 000 Ar | `8e306af` |
 | 6 | 16h04 | Copilot (modèle non indiqué) | Ajouter R7 : durée minimale selon la saison et la période de Noël | Gardée | Refus R7 ajouté après les contrôles R3/R4 ; les erreurs R7 et R2 sont retournées ensemble | 4 nuits à Noël refusées ; 5 acceptées ; 2 nuits dont une haute saison refusées ; une nuit basse saison acceptée | 71a6c09 |
+| 7 | 16h25 | Copilot (modèle non indiqué) | Ajouter R13 : seuils de remboursement selon la durée et la saison | Gardée | Seuils de remboursement ajustés selon la durée et la saison | 14 jours : 0 % ; 7 jours : 30 % ; 5 jours : 70 % | `1eefdd8` |
 
 ## Bilan personnel (trois à cinq lignes)
 
@@ -31,7 +32,8 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 2. J'ai travaillé la disponibilité avec les bornes de séjour : un départ et une arrivée le même jour ne se chevauchent pas, car le jour du départ n'est pas une nuit occupée.
 3. Je peux expliquer R2 : deux séjours se chevauchent si `arrivee_existante < depart_demande` et `depart_existant > arrivee_demande`. Seules les réservations confirmées et les fermetures bloquent.
 4. R7 fixe un minimum de 5 nuits si une nuit tombe du 24 décembre au 1er janvier inclus, de 3 nuits si une nuit est en haute saison, et d'une nuit dans les autres cas.
-5. Pour R13, la pénalité est calculée sur le net ; le remboursement et le reste dû dépendent de la somme déjà versée.
+5. Pour R13/R14, la pénalité est calculée sur le net ; les seuils doublent en haute saison selon la nuit d'arrivée, puis le remboursement et le reste dû dépendent de la somme déjà versée.
+6. R14 était déjà appliquée dans la logique d’annulation de R13 
 
 ## Déclaration
 

@@ -242,6 +242,26 @@ $valeursAnnulation = static function (array $resultat): array {
         $resultat['reste_du'] ?? null,
     ];
 };
+$ajouterReservationAnnulation = static function (
+    $base,
+    string $arrivee,
+    string $depart,
+    int $net = 1458000,
+    int $verse = 438000
+): int {
+    $stmt = $base->prepare(
+        "INSERT INTO reservation
+            (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le)
+         VALUES (2, 'Test', 'test@exemple.mg', :arrivee, :depart, 2, 0, 'CONFIRMEE', :net, 20000, :verse, '2026-12-18')"
+    );
+    $stmt->execute([
+        'arrivee' => $arrivee,
+        'depart' => $depart,
+        'net' => $net,
+        'verse' => $verse,
+    ]);
+    return (int) $base->lastInsertId();
+};
 
 $annulation = DevisController::annuler(3, '2026-12-27', $baseAnnulation());
 egal('R13 : 14 jours avant, aucune pénalité',
@@ -256,26 +276,46 @@ egal('R13 : 5 jours avant, pénalité 70 % et reste dû',
     $valeursAnnulation($annulation), [70, 319200, 0, 182200]);
 
 $base = $baseAnnulation();
-$base->exec(
-    "INSERT INTO reservation
-        (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le)
-     VALUES (2, 'Test', 'test@exemple.mg', '2027-08-10', '2027-08-15', 2, 0, 'CONFIRMEE', 1458000, 20000, 438000, '2026-12-18')"
-);
-$idHauteSaison = (int) $base->lastInsertId();
+$idHauteSaison = $ajouterReservationAnnulation($base, '2027-08-10', '2027-08-15');
 $annulation = DevisController::annuler($idHauteSaison, '2027-07-28', $base);
 egal('R14 : arrivée haute saison à 13 jours, pénalité 70 %',
     $valeursAnnulation($annulation), [70, 1020600, 0, 582600]);
 
 $base = $baseAnnulation();
-$base->exec(
-    "INSERT INTO reservation
-        (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le)
-     VALUES (2, 'Test', 'test@exemple.mg', '2027-08-10', '2027-08-15', 2, 0, 'CONFIRMEE', 1458000, 20000, 438000, '2026-12-18')"
-);
-$idHauteSaison = (int) $base->lastInsertId();
+$idHauteSaison = $ajouterReservationAnnulation($base, '2027-08-10', '2027-08-15');
 $annulation = DevisController::annuler($idHauteSaison, '2027-07-13', $base);
 egal('R14 : arrivée haute saison à 28 jours, aucune pénalité',
     $valeursAnnulation($annulation), [0, 0, 438000, 0]);
+
+$base = $baseAnnulation();
+$idHauteSaison = $ajouterReservationAnnulation($base, '2027-08-10', '2027-08-15');
+$annulation = DevisController::annuler($idHauteSaison, '2027-07-27', $base);
+egal('R14 : arrivée haute saison à 14 jours, pénalité 30 %',
+    $valeursAnnulation($annulation), [30, 437400, 600, 0]);
+
+$base = $baseAnnulation();
+$idHauteSaison = $ajouterReservationAnnulation($base, '2027-08-10', '2027-08-15');
+$annulation = DevisController::annuler($idHauteSaison, '2027-08-06', $base);
+egal('R14 : arrivée haute saison à 4 jours, pénalité 70 %',
+    $valeursAnnulation($annulation), [70, 1020600, 0, 582600]);
+
+$base = $baseAnnulation();
+$idHauteSaison = $ajouterReservationAnnulation($base, '2027-08-10', '2027-08-15');
+$annulation = DevisController::annuler($idHauteSaison, '2027-08-07', $base);
+egal('R14 : arrivée haute saison à 3 jours, pénalité 100 %',
+    $valeursAnnulation($annulation), [100, 1458000, 0, 1020000]);
+
+$base = $baseAnnulation();
+$idSaisonMoyenne = $ajouterReservationAnnulation($base, '2027-07-14', '2027-07-16', 1000, 0);
+$annulationMoyenne = DevisController::annuler($idSaisonMoyenne, '2027-07-01', $base);
+egal('R14 : arrivée moyenne à 13 jours, même avec une nuit haute dans le séjour',
+    $valeursAnnulation($annulationMoyenne), [30, 300, 0, 300]);
+
+$base = $baseAnnulation();
+$idSaisonHaute = $ajouterReservationAnnulation($base, '2027-07-15', '2027-07-17', 1000, 0);
+$annulationHaute = DevisController::annuler($idSaisonHaute, '2027-07-02', $base);
+egal('R14 : arrivée haute à 13 jours, seule la nuit d’arrivée décide',
+    $valeursAnnulation($annulationHaute), [70, 700, 0, 700]);
 
 $base = $baseAnnulation();
 $base->exec(
