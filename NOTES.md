@@ -1,7 +1,7 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
-**Groupe / classe :**
+**Binôme :** Giovanni RAMBATOSON (A) et RAKOTOARIVONY Harena Natolotra Sarobidy (B)
+**Groupe / classe :** A
 
 ## Répartition du travail
 
