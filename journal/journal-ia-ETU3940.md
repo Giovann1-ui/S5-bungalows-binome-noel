@@ -21,7 +21,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
 | 1 | 13h24 | Claude, Sonnet 5.5 | Créer un `test.php` pour tester ma méthode | Gardée | `test.php` | Terminal et lecture | `fa848eb` |
 | 2 | 14h30 | Claude, Sonnet 5.5 | Gérer les conflits sur les journaux | Gardée | Aucune | Relecture, plus aucun marqueur de conflit | `95a3a41` |
-| 3 | 15h50 | Claude, Sonnet 5.5 | Tester les nouveaux fonctionnalites R8 a R12 | Gardee | Rien | relecture |  |
+| 3 | 15h50 | Claude, Sonnet 5.5 | Tester les nouveaux fonctionnalites R8 a R12 | Gardee | Rien | relecture | `e88bd59` |
 | 4 | | | | | | | |
 
 

@@ -29,7 +29,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | `fa848eb` (R3, R4 de Harena) | Capacité (arrondi avec `intdiv`), durée et adulte corrects, refus cumulés, 13 essais OK. À améliorer : un nombre d'enfants négatif n'est pas refusé, messages sans accents, plantage si la date est fausse (garde-fou ajouté depuis). | À renseigner après le commit |
+| 1 | `fa848eb` (R3, R4 de Harena) | Capacité (arrondi avec `intdiv`), durée et adulte corrects, refus cumulés, 13 essais OK. À améliorer : un nombre d'enfants négatif n'est pas refusé, messages sans accents, plantage si la date est fausse (garde-fou ajouté depuis). | `776f41a` (garde-fou dans `Sejour`) |
+| 2 | `e88bd59` (R8 à R12 de Harena) | Remises (durée, fidélité, plus forte, égalité = durée), taxe sur 7 nuits et acompte (millier supérieur, net entier à moins de 7 jours) corrects : les exemples A à H du sujet passent, sans `float`. À améliorer : seuils et pourcentages écrits dans les méthodes (des constantes seraient plus lisibles), et aucun test pour une date du jour postérieure à l'arrivée. | À renseigner après le commit |
 
 ## Étiquettes de fin de niveau posées par moi
 

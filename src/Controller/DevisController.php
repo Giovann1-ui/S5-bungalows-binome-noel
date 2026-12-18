@@ -8,6 +8,8 @@ namespace Bungalows\Controller;
 use PDO;
 use Bungalows\Base;
 use Bungalows\Dates;
+use Bungalows\Paiement;
+use Bungalows\Remise;
 use Bungalows\Sejour;
 
 final class DevisController
@@ -77,10 +79,34 @@ final class DevisController
             $total += $prixNuit;
         }
 
+        // R8 à R10 : remise (la plus forte), R11 : taxe, R12 : acompte
+        $sousTotal = $total;
+        $nombreNuits = count($nuits);
+        $hauteSaison = in_array(150, $coefficients, true);
+        $sejoursTermines = Remise::compterSejoursTermines($db, (string) $saisie['email'], $jour);
+        $remise = Remise::choisir($nombreNuits, $sejoursTermines, $hauteSaison);
+        $montantRemise = Remise::montant($sousTotal, $remise['pourcentage']);
+        $net = $sousTotal - $montantRemise;
+        $taxe = Paiement::taxe((int) $saisie['adultes'], $nombreNuits);
+        $totalGeneral = $net + $taxe;
+        $acompte = Paiement::acompte($net, $jour, (string) $saisie['arrivee']);
+
+        $libelleRemise = $remise['pourcentage'] === 0
+            ? 'Remise : aucune'
+            : 'Remise ' . $remise['type'] . ' (' . $remise['pourcentage'] . ' %)';
+
         return [
             'erreurs' => [],
-            'prix' => $total,
-            'lignes' => [['Total des nuitées (saison et week-end)', $total]],
+            'prix' => $totalGeneral,
+            'lignes' => [
+                ['Nombre de nuits', (string) $nombreNuits],
+                ['Sous-total des nuits (saison et week-end)', $sousTotal],
+                [$libelleRemise, -$montantRemise],
+                ['Net', $net],
+                ['Taxe de séjour (payée sur place)', $taxe],
+                ['Total', $totalGeneral],
+                ['Acompte à verser en ligne', $acompte],
+            ],
             'detail' => $detail,
             'reservable' => false,
         ];

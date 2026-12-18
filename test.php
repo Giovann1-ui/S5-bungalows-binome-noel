@@ -228,5 +228,58 @@ $db->exec("INSERT INTO fermeture (id_bungalow, debut, fin) VALUES (2, '2027-07-1
 verifier('R7 + R2 : refus minimum et fermeture affichés ensemble',
     $erreursDevis('2027-07-14', '2027-07-16'), 2, ['3 nuits', 'fermé']);
 
+// --- Devis complet : exemples A à H du sujet, par DevisController::calculer ---
+echo PHP_EOL . '--- Devis complet (R5 a R12 branches dans calculer) ---' . PHP_EOL;
+$dbDevis = Base::enMemoire();
+$dbDevis->exec(file_get_contents(__DIR__ . '/seed.sql'));
+
+/** Retourne les montants du devis : sous-total, remise, net, taxe, total, acompte (ou les refus). */
+$devis = static function (int $bungalow, string $arrivee, string $depart, string $email, int $adultes, int $enfants, string $jour = '2026-12-18') use ($dbDevis): array {
+    $r = DevisController::calculer([
+        'id_bungalow' => $bungalow, 'nom_client' => 'Test', 'email' => $email,
+        'arrivee' => $arrivee, 'depart' => $depart, 'adultes' => $adultes, 'enfants' => $enfants,
+    ], $jour, $dbDevis);
+    if ($r['erreurs'] !== []) {
+        return ['erreurs' => $r['erreurs']];
+    }
+    $l = array_column($r['lignes'], 1, 0);
+    return [
+        'sous_total' => $l['Sous-total des nuits (saison et week-end)'],
+        'remise' => -array_values(array_filter($r['lignes'], fn ($x) => str_starts_with($x[0], 'Remise')))[0][1],
+        'net' => $l['Net'],
+        'taxe' => $l['Taxe de séjour (payée sur place)'],
+        'total' => $l['Total'],
+        'acompte' => $l['Acompte à verser en ligne'],
+    ];
+};
+
+egal('A : Vanille 4->7 fev, inconnu',
+    $devis(2, '2027-02-04', '2027-02-07', 'x@exemple.mg', 2, 0),
+    ['sous_total' => 612000, 'remise' => 0, 'net' => 612000, 'taxe' => 12000, 'total' => 624000, 'acompte' => 184000]);
+egal('B : Vanille 8->15 fev, inconnu (longue duree 10 %)',
+    $devis(2, '2027-02-08', '2027-02-15', 'x@exemple.mg', 2, 0),
+    ['sous_total' => 1332000, 'remise' => 133200, 'net' => 1198800, 'taxe' => 28000, 'total' => 1226800, 'acompte' => 360000]);
+egal('C : idem B, Faly (10 % bat fidelite 8 %)',
+    $devis(2, '2027-02-08', '2027-02-15', 'faly@exemple.mg', 2, 0),
+    ['sous_total' => 1332000, 'remise' => 133200, 'net' => 1198800, 'taxe' => 28000, 'total' => 1226800, 'acompte' => 360000]);
+egal('D : Vanille 8->13 fev, Faly, 3 adultes + 1 enfant (fidelite 8 %)',
+    $devis(2, '2027-02-08', '2027-02-13', 'faly@exemple.mg', 3, 1),
+    ['sous_total' => 936000, 'remise' => 74880, 'net' => 861120, 'taxe' => 30000, 'total' => 891120, 'acompte' => 259000]);
+egal('D2 : idem D, Rakoto (fidelite 5 %)',
+    $devis(2, '2027-02-08', '2027-02-13', 'rakoto@exemple.mg', 2, 0),
+    ['sous_total' => 936000, 'remise' => 46800, 'net' => 889200, 'taxe' => 20000, 'total' => 909200, 'acompte' => 267000]);
+egal('E : Vanille 13->18 juil, Faly (haute saison : pas de fidelite)',
+    $devis(2, '2027-07-13', '2027-07-18', 'faly@exemple.mg', 2, 0),
+    ['sous_total' => 1350000, 'remise' => 0, 'net' => 1350000, 'taxe' => 20000, 'total' => 1370000, 'acompte' => 405000]);
+egal('F : Baobab 1->15 mars, inconnu (15 %, taxe sur 7 nuits)',
+    $devis(3, '2027-03-01', '2027-03-15', 'x@exemple.mg', 2, 0),
+    ['sous_total' => 3700000, 'remise' => 555000, 'net' => 3145000, 'taxe' => 28000, 'total' => 3173000, 'acompte' => 944000]);
+egal('G : Baobab 1->11 mars, jour 2027-02-26 (net entier)',
+    $devis(3, '2027-03-01', '2027-03-11', 'x@exemple.mg', 2, 0, '2027-02-26'),
+    ['sous_total' => 2600000, 'remise' => 260000, 'net' => 2340000, 'taxe' => 28000, 'total' => 2368000, 'acompte' => 2340000]);
+egal('H : Vanille 28 dec 2027 -> 3 jan 2028, 2 adultes + 2 enfants',
+    $devis(2, '2027-12-28', '2028-01-03', 'x@exemple.mg', 2, 2),
+    ['sous_total' => 1728000, 'remise' => 0, 'net' => 1728000, 'taxe' => 24000, 'total' => 1752000, 'acompte' => 519000]);
+
 echo PHP_EOL . ($echecs === 0 ? 'Tous les tests passent.' : "$echecs test(s) en echec.") . PHP_EOL;
 exit($echecs === 0 ? 0 : 1);

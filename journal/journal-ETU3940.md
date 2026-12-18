@@ -20,8 +20,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 11h30 | 1 | Contrôle de capacité (R3), durée du séjour et présence d'un adulte (R4) | `fa848eb` | 13 cas dans `test.php`, tous OK : Ylang 2/1 refus capacité, Vanille 2/4 accepté, 2/5 refus, 0/1 refus adulte, 31 nuits refus, 30 nuits accepté, refus cumulés | Pour réaliser les essais, j'ai créé `test.php` avec Claude au lieu d'attendre les routes et le travail de mon binôme, car la fonctionnalité est très courte. |
 | 2 | 18/12 14h40 | 1 | Utilisation de `Sejour::erreurs` dans `POST /devis` (R3, R4) et relectures croisées du niveau 1 | `776f41a` | Appel direct de `DevisController::calculer` : Ylang 2/1 refus capacité, Vanille 2/4 accepté, 0/1 refus adulte, 31 nuits refus, 30 février refus sans plantage, 14 → 16 janvier occupé | Le R1 de Giovanni accepte `2027-02-30` : garde-fou ajouté dans `Sejour` pour éviter un plantage. |
-| 3 | 18/12 15h00 | 2 | Remises de durée (R8) et de fidélité (R9), choix de la plus forte (R10), taxe de séjour (R11), acompte (R12) : classes `Remise` et `Paiement` | e88bd59 | 39 vérifications sur les exemples A à H du sujet (remises, taxes, acomptes, seuils 6/7 et 13/14 nuits, 1/2 et 4/5 séjours, arrivée à 6 et 7 jours, courriel avec espaces et majuscules) : tout OK | Classes écrites avec Claude, non encore branchées dans la route : il manque le prix des nuits (R5, R6) de Giovanni. |
-| 4 | | | | | | |
+| 3 | 18/12 15h00 | 2 | Remises de durée (R8) et de fidélité (R9), choix de la plus forte (R10), taxe de séjour (R11), acompte (R12) : classes `Remise` et `Paiement` | e88bd59 | 39 vérifications sur les exemples A à H du sujet (remises, taxes, acomptes, seuils 6/7 et 13/14 nuits, 1/2 et 4/5 séjours, arrivée à 6 et 7 jours, courriel avec espaces et majuscules) : tout OK | Classes écrites avec Claude ; branchées ensuite dans `calculer` (ligne 4), une fois le prix des nuits (R5, R6) de Giovanni disponible. |
+| 4 | 18/12 16h30 | 2 | Branchement de R8 à R12 dans `DevisController::calculer` : sous-total, remise, net, taxe, total et acompte affichés dans le devis | *(à renseigner après le commit)* | 9 exemples A à H du sujet passés par `calculer` dans `test.php` : tous OK (80 essais au total) | Le calcul des prix de Giovanni est dans le contrôleur : j'ai ajouté mes appels juste après, sans toucher à son calcul. |
+| 5 | | | | | | |
 
 ## Relectures croisées
 
@@ -29,8 +30,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | `1768192`, `87875e0` (R1, R2 de Giovanni) | R2 correct : bornes `<` et `>` (départ = arrivée accepté), statut `CONFIRMEE`, fermetures, réservation à ignorer, paramètres liés. R1 à corriger : `date_create` accepte `2027-02-30` et `2027-2-5`, utiliser `Dates::lire` ; l'arrivée dans le passé n'est pas refusée. | À renseigner après le commit |
-| 2 | | | |
+| 1 | `1768192`, `87875e0` (R1, R2 de Giovanni) | R2 correct : bornes `<` et `>` (départ = arrivée accepté), statut `CONFIRMEE`, fermetures, réservation à ignorer, paramètres liés. R1 à corriger : `date_create` accepte `2027-02-30` et `2027-2-5`, utiliser `Dates::lire` ; l'arrivée dans le passé n'est pas refusée. | `776f41a` (garde-fou dans `Sejour` contre les dates fausses) |
+| 2 | `be1573f`, `8e306af`, `71a6c09` (R5, R6, R7 de Giovanni) | R5, R6 et R7 corrects : les exemples A, E et H du sujet passent (saison par nuit, passage décembre-janvier, week-end, 5 nuits à Noël, 3 nuits en haute saison). À améliorer : le calcul du prix d'une nuit et les saisons sont dans le contrôleur, mélangés avec la requête SQL ; un `Tarif` à part serait testable seul. | À renseigner après le commit |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
