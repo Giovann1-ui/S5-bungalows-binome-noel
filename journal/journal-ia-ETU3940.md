@@ -22,7 +22,8 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 1 | 13h24 | Claude, Sonnet 5.5 | Créer un `test.php` pour tester ma méthode | Gardée | `test.php` | Terminal et lecture | `fa848eb` |
 | 2 | 14h30 | Claude, Sonnet 5.5 | Gérer les conflits sur les journaux | Gardée | Aucune | Relecture, plus aucun marqueur de conflit | `95a3a41` |
 | 3 | 15h50 | Claude, Sonnet 5.5 | Tester les nouveaux fonctionnalites R8 a R12 | Gardee | Rien | relecture | `e88bd59` |
-| 4 | | | | | | | |
+| 5 | 16h40 | Claude, Sonnet 5.5 | `concurrence.php` et leurs tests | Modifiée | Le `finally` de la première version sautait le `ROLLBACK` à cause de `inTransaction()` : corrigé avec un indicateur, tests remplacés par une vraie vérification | `concurrence.php` et 94 essais dans `test.php`, relecture | *(à renseigner après le commit)* |
+| 6 | | | | | | | |
 
 
 ## Bilan personnel (trois à cinq lignes)

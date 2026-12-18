@@ -88,6 +88,26 @@ Flight::route('POST /devis', function () {
     page(compact('saisie', 'jour', 'resultat'));
 });
 //   POST /reserver       enregistre la réservation
+Flight::route('POST /reserver', function () {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+
+    if (!verifierDateArriveeDepart($saisie['arrivee'], $saisie['depart'])) {
+        $message = ['type' => 'erreur', 'texte' => 'Dates d’arrivée et de départ invalides'];
+        page(compact('saisie', 'jour', 'message'));
+        return;
+    }
+
+    $resultat = Bungalows\Reservation::reserver(Base::ouvrir(), $saisie, $jour);
+
+    if ($resultat['erreurs'] !== []) {
+        $message = ['type' => 'erreur', 'texte' => 'Réservation refusée : ' . implode(' ', $resultat['erreurs'])];
+    } else {
+        $acompte = number_format($resultat['montants']['acompte'], 0, ',', ' ');
+        $message = ['type' => 'ok', 'texte' => 'Réservation n°' . $resultat['id'] . ' enregistrée. Acompte versé : ' . $acompte . ' Ar.'];
+    }
+    page(compact('saisie', 'jour', 'message'));
+});
 //   POST /annuler/@id    annule une réservation
 
 Flight::start();

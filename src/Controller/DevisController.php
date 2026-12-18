@@ -108,7 +108,8 @@ final class DevisController
                 ['Acompte à verser en ligne', $acompte],
             ],
             'detail' => $detail,
-            'reservable' => false,
+            'montants' => ['net' => $net, 'taxe' => $taxe, 'acompte' => $acompte],
+            'reservable' => true,
         ];
     }
 

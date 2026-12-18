@@ -7,6 +7,7 @@ require __DIR__ . '/vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Paiement;
 use Bungalows\Remise;
+use Bungalows\Reservation;
 use Bungalows\Sejour;
 use Bungalows\Controller\DevisController;
 
@@ -280,6 +281,68 @@ egal('G : Baobab 1->11 mars, jour 2027-02-26 (net entier)',
 egal('H : Vanille 28 dec 2027 -> 3 jan 2028, 2 adultes + 2 enfants',
     $devis(2, '2027-12-28', '2028-01-03', 'x@exemple.mg', 2, 2),
     ['sous_total' => 1728000, 'remise' => 0, 'net' => 1728000, 'taxe' => 24000, 'total' => 1752000, 'acompte' => 519000]);
+
+// --- R15 : reservation dans une transaction BEGIN IMMEDIATE ---
+echo PHP_EOL . '--- Reservation::reserver (R15) ---' . PHP_EOL;
+$dbRes = Base::enMemoire();
+$dbRes->exec(file_get_contents(__DIR__ . '/seed.sql'));
+$jourRes = '2026-12-18';
+$nombreReservations = static fn (): int => (int) $dbRes->query('SELECT COUNT(*) FROM reservation')->fetchColumn();
+// PDO::inTransaction() est faux avec exec('BEGIN') : on essaie plutot d'ouvrir une nouvelle transaction.
+// Si une transaction est restee ouverte, BEGIN IMMEDIATE echoue.
+$transactionFermee = static function () use ($dbRes): bool {
+    try {
+        $dbRes->exec('BEGIN IMMEDIATE');
+        $dbRes->exec('ROLLBACK');
+        return true;
+    } catch (PDOException) {
+        return false;
+    }
+};
+$avant = $nombreReservations();
+
+// Vanille, 8 -> 13 fevrier 2027, Rakoto : exemple D2 (net 889 200, taxe 20 000, acompte 267 000)
+$saisieRes = [
+    'id_bungalow' => 2, 'nom_client' => 'Rakoto Andrianina', 'email' => 'rakoto@exemple.mg',
+    'arrivee' => '2027-02-08', 'depart' => '2027-02-13', 'adultes' => 2, 'enfants' => 0,
+];
+
+$r = Reservation::reserver($dbRes, $saisieRes, $jourRes);
+egal('Reservation acceptee : aucun refus', $r['erreurs'], []);
+egal('Une ligne ajoutee en base', $nombreReservations(), $avant + 1);
+$ligne = $dbRes->query('SELECT * FROM reservation WHERE id = ' . (int) ($r['id'] ?? 0))->fetch();
+egal('Net, taxe et verse (acompte) enregistres',
+    [$ligne['net'], $ligne['taxe'], $ligne['verse']], [889200, 20000, 267000]);
+egal('Statut CONFIRMEE et date de creation = date du jour',
+    [$ligne['statut'], $ligne['cree_le']], ['CONFIRMEE', $jourRes]);
+egal('Transaction fermee apres un succes', $transactionFermee(), true);
+
+$r2 = Reservation::reserver($dbRes, $saisieRes, $jourRes);
+verifier('Meme sejour une 2e fois : refuse (occupe)', $r2['erreurs'], 1, ['occup']);
+egal('Aucune ligne ajoutee par le refus', $nombreReservations(), $avant + 1);
+egal('Transaction fermee apres un refus', $transactionFermee(), true);
+
+$invalide = Reservation::reserver($dbRes, ['adultes' => 0] + $saisieRes, $jourRes);
+verifier('Demande invalide (0 adulte) : refusee', $invalide['erreurs'], 1, ['adulte']);
+egal('Rien enregistre pour une demande invalide', $nombreReservations(), $avant + 1);
+
+$dbRes->exec("UPDATE reservation SET statut = 'ANNULEE' WHERE id = " . (int) $r['id']);
+$r3 = Reservation::reserver($dbRes, $saisieRes, $jourRes);
+egal('Apres annulation, la meme reservation est acceptee', $r3['erreurs'], []);
+
+// Exception pendant la transaction : elle doit quand meme etre fermee (ROLLBACK)
+$dbRes->exec("CREATE TRIGGER echec_test BEFORE INSERT ON reservation WHEN NEW.nom_client = 'BOOM'
+              BEGIN SELECT RAISE(ABORT, 'echec simule'); END");
+$avantExc = $nombreReservations();
+$exception = false;
+try {
+    Reservation::reserver($dbRes, ['nom_client' => 'BOOM', 'arrivee' => '2027-06-01', 'depart' => '2027-06-03'] + $saisieRes, $jourRes);
+} catch (PDOException) {
+    $exception = true;
+}
+egal('Exception simulee : elle remonte', $exception, true);
+egal('Exception : transaction fermee (ROLLBACK)', $transactionFermee(), true);
+egal('Exception : rien enregistre', $nombreReservations(), $avantExc);
 
 echo PHP_EOL . ($echecs === 0 ? 'Tous les tests passent.' : "$echecs test(s) en echec.") . PHP_EOL;
 exit($echecs === 0 ? 0 : 1);
