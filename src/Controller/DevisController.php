@@ -56,15 +56,21 @@ final class DevisController
         $total = 0;
         foreach ($nuits as $index => $nuit) {
             $coefficient = $coefficients[$index];
-            $prixNuit = intdiv((int) $prix * $coefficient + 50, 100);
-            $detail[] = [$nuit . ' (' . $coefficient . ' %)', $prixNuit];
+            $coefficientWeekEnd = in_array(
+                (int) Dates::lire($nuit)->format('N'),
+                [5, 6],
+                true
+            ) ? 120 : 100;
+            $prixNuit = intdiv((int) $prix * $coefficient * $coefficientWeekEnd + 5000, 10000);
+            $mentionWeekEnd = $coefficientWeekEnd === 120 ? ', 120 % week-end' : '';
+            $detail[] = [$nuit . ' (' . $coefficient . ' % saison' . $mentionWeekEnd . ')', $prixNuit];
             $total += $prixNuit;
         }
 
         return [
             'erreurs' => [],
             'prix' => $total,
-            'lignes' => [['Total des nuitées au tarif saisonnier', $total]],
+            'lignes' => [['Total des nuitées (saison et week-end)', $total]],
             'detail' => $detail,
             'reservable' => false,
         ];

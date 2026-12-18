@@ -18,16 +18,17 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | 13h41 | copilot | pourquoi le resultat affiche 0 ? | gardee | DevisController | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 13h35 | Copilot (modèle non indiqué) | Demande générale de correction du code | Rejetée : la première proposition dépassait le besoin ; les changements ont été annulés | Aucun changement conservé de cette proposition | Changements retirés, puis demande recentrée sur l'affichage du résultat | — |
+| 2 | 13h38 | Copilot (modèle non indiqué) | Corriger le résultat qui affichait 0 | Gardée et adaptée | Retour du contrôleur structuré avec les clés attendues par la vue (`prix`, `lignes`, `reservable`) | Calcul direct : Ylang affiche 120 000 Ar ; syntaxe PHP vérifiée | — (pas de commit isolé retrouvé) |
+| 3 | 13h50 | Copilot (modèle non indiqué) | Corriger R2 | Gardée | Requête SQL de disponibilité avec bornes semi-ouvertes et paramètres liés | 6 cas testés : chevauchement, arrivée le jour du départ, annulation, fermeture, borne de fermeture, réservation ignorée | `87875e0` |
+| 4 | 15h33 | Copilot (modèle non indiqué) | Adapter ma fonction dans R5 pour correspondre au resultat | Gardée et adaptée | Coefficient saisonnier calculé par mois et jour, puis appliqué au prix de chaque nuit | Bornes basse/moyenne/haute et nuit du 15 juillet 2027 vérifiées | `be1573f` |
+| 5 | 15h43 | Copilot (modèle non indiqué) | Implémenter R6 pour les nuits du vendredi et du samedi | Gardée et adaptée | Coefficients saisonnier et week-end multipliés avant l'arrondi entier | Jeudi : 180 000 Ar ; vendredi basse saison : 216 000 Ar ; vendredi haute saison : 324 000 Ar | À renseigner après commit |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. La première proposition de correction était trop large par rapport à mon besoin ; je l'ai repéré et annulée, puis j'ai précisé que je voulais corriger uniquement l'affichage du résultat.
+2. J'ai travaillé la disponibilité avec les bornes de séjour : un départ et une arrivée le même jour ne se chevauchent pas, car le jour du départ n'est pas une nuit occupée.
+3. Je peux expliquer R2 : deux séjours se chevauchent si `arrivee_existante < depart_demande` et `depart_existant > arrivee_demande`. Seules les réservations confirmées et les fermetures bloquent.
 
 ## Déclaration
 
