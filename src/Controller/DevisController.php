@@ -12,9 +12,9 @@ use Bungalows\Sejour;
 
 final class DevisController
 {
-    public static function calculer($saisie, $jour): array
+    public static function calculer(array $saisie, string $jour, ?PDO $db = null): array
     {
-        $db = Base::ouvrir();
+        $db ??= Base::ouvrir();
         $listeBungalows = $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
         $prix = null;
         $bungalow = null;
@@ -41,16 +41,26 @@ final class DevisController
             return ['erreurs' => $erreurs];
         }
 
+        $nuits = Dates::nuits((string) $saisie['arrivee'], (string) $saisie['depart']);
+        $erreurs = [];
+        $minimum = self::nuitsMinimum($nuits);
+        if (count($nuits) < $minimum) {
+            $erreurs[] = "Séjour trop court : minimum $minimum nuits.";
+        }
+
         if (!self::estDisponible(
             $db,
             (int) $saisie['id_bungalow'],
             (string) $saisie['arrivee'],
             (string) $saisie['depart']
         )) {
-            return ['erreurs' => ['Bungalow occupé ou période fermée']];
+            $erreurs[] = 'Bungalow occupé ou période fermée.';
         }
 
-        $nuits = Dates::nuits((string) $saisie['arrivee'], (string) $saisie['depart']);
+        if ($erreurs !== []) {
+            return ['erreurs' => $erreurs];
+        }
+
         $coefficients = self::getAllCoefficientsSejour($saisie);
         $detail = [];
         $total = 0;
@@ -145,5 +155,23 @@ final class DevisController
     {
         $nuits = Dates::nuits((string) $resultat['arrivee'], (string) $resultat['depart']);
         return array_map(self::coefficientSaison(...), $nuits);
+    }
+
+    private static function nuitsMinimum(array $nuits): int
+    {
+        foreach ($nuits as $nuit) {
+            $moisJour = substr($nuit, 5);
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                return 5;
+            }
+        }
+
+        foreach ($nuits as $nuit) {
+            if (self::coefficientSaison($nuit) === 150) {
+                return 3;
+            }
+        }
+
+        return 1;
     }
 }

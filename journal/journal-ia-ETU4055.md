@@ -22,13 +22,15 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 2 | 13h38 | Copilot (modèle non indiqué) | Corriger le résultat qui affichait 0 | Gardée et adaptée | Retour du contrôleur structuré avec les clés attendues par la vue (`prix`, `lignes`, `reservable`) | Calcul direct : Ylang affiche 120 000 Ar ; syntaxe PHP vérifiée | — (pas de commit isolé retrouvé) |
 | 3 | 13h50 | Copilot (modèle non indiqué) | Corriger R2 | Gardée | Requête SQL de disponibilité avec bornes semi-ouvertes et paramètres liés | 6 cas testés : chevauchement, arrivée le jour du départ, annulation, fermeture, borne de fermeture, réservation ignorée | `87875e0` |
 | 4 | 15h33 | Copilot (modèle non indiqué) | Adapter ma fonction dans R5 pour correspondre au resultat | Gardée et adaptée | Coefficient saisonnier calculé par mois et jour, puis appliqué au prix de chaque nuit | Bornes basse/moyenne/haute et nuit du 15 juillet 2027 vérifiées | `be1573f` |
-| 5 | 15h43 | Copilot (modèle non indiqué) | Implémenter R6 pour les nuits du vendredi et du samedi | Gardée et adaptée | Coefficients saisonnier et week-end multipliés avant l'arrondi entier | Jeudi : 180 000 Ar ; vendredi basse saison : 216 000 Ar ; vendredi haute saison : 324 000 Ar | À renseigner après commit |
+| 5 | 15h43 | Copilot (modèle non indiqué) | Ameliorer R6 pour les nuits du vendredi et du samedi | Gardée et adaptée | Coefficients saisonnier et week-end multipliés avant l'arrondi entier | Jeudi : 180 000 Ar ; vendredi basse saison : 216 000 Ar ; vendredi haute saison : 324 000 Ar | `8e306af` |
+| 6 | 16h04 | Copilot (modèle non indiqué) | Ajouter R7 : durée minimale selon la saison et la période de Noël | Gardée | Refus R7 ajouté après les contrôles R3/R4 ; les erreurs R7 et R2 sont retournées ensemble | 4 nuits à Noël refusées ; 5 acceptées ; 2 nuits dont une haute saison refusées ; une nuit basse saison acceptée | À renseigner après commit |
 
 ## Bilan personnel (trois à cinq lignes)
 
 1. La première proposition de correction était trop large par rapport à mon besoin ; je l'ai repéré et annulée, puis j'ai précisé que je voulais corriger uniquement l'affichage du résultat.
 2. J'ai travaillé la disponibilité avec les bornes de séjour : un départ et une arrivée le même jour ne se chevauchent pas, car le jour du départ n'est pas une nuit occupée.
 3. Je peux expliquer R2 : deux séjours se chevauchent si `arrivee_existante < depart_demande` et `depart_existant > arrivee_demande`. Seules les réservations confirmées et les fermetures bloquent.
+4. R7 fixe un minimum de 5 nuits si une nuit tombe du 24 décembre au 1er janvier inclus, de 3 nuits si une nuit est en haute saison, et d'une nuit dans les autres cas.
 
 ## Déclaration
 
