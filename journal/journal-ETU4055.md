@@ -23,7 +23,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 15h43 | 2 | R6 | `8e306af` | Jeudi 4 février : 180 000 Ar ; vendredi 5 février : 216 000 Ar ; vendredi 16 juillet : 324 000 Ar | Saison et week-end multipliés avant l’arrondi |
 | 5 | 18/12 16h04 | 2 | R7 | `71a6c09` | 4 nuits à Noël refusées ; 5 nuits acceptées ; 2 nuits dont une haute saison refusées ; une nuit basse saison acceptée | Le 1er janvier est inclus ; R2 et R7 peuvent afficher leurs refus ensemble |
 | 6 | 18/12 16h25 | 3 | R13 (seuils haute saison R14) | `1eefdd8` | Rakoto : 14 jours = 0 %, 7 jours = 30 %, 5 jours = 70 % ; haute saison : 13 jours = 70 % | Remboursement, reste dû, arrondi et refus vérifiés |
-| 7 | 18/12 16h37 | 3 | R14 : seuils doublés en haute saison | À renseigner après commit des tests | 28 jours : 0 % ; 14 jours : 30 % ; 4 jours : 70 % ; 3 jours : 100 % | La nuit d’arrivée seule détermine la saison |
+| 7 | 18/12 16h37 | 3 | R14 : seuils doublés en haute saison | `7805ab3` | 28 jours : 0 % ; 14 jours : 30 % ; 4 jours : 70 % ; 3 jours : 100 % | La nuit d’arrivée seule détermine la saison |
 
 ## Relectures croisées
 
