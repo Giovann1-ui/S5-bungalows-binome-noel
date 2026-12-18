@@ -18,19 +18,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 11h30 | 1 | Controle de capacite(R3), duree sejour et adulte present(R4) | | [OK]   Ylang 2/1 : refus capacite
-[OK]   Vanille 2/4 : accepte (2 + 2 = 4 places)
-[OK]   Vanille 2/5 : refus capacite (2 + 3 = 5)
-[OK]   Vanille 0/1 : refus adulte
-[OK]   Vanille 10 fev -> 13 mars (31 nuits) : refus duree
-[OK]   Exactement 30 nuits : accepte
-[OK]   31 nuits : refus
-[OK]   0 adulte + 6 enfants : un seul refus (3 places <= 4)
-[OK]   0 adulte + 10 enfants : deux refus cumules (adulte et capacite)
-[OK]   Plus de 30 nuits + 0 adulte : deux refus cumules
-[OK]   Ylang 1 adulte + 2 enfants : accepte (1 + 1 = 2)
-[OK]   Ylang 1 adulte + 3 enfants : refus (1 + 2 = 3)
-[OK]   Bungalow inconnu : refus | pour realiser les essaie je devais creer un test.php avec claude au lieu d'attendre les routes et les travails de mon binome par ce que c'est tres court comme fonctionnalites|
+| 1 | 18/12 11h30 | 1 | Contrôle de capacité (R3), durée du séjour et présence d'un adulte (R4) | `fa848eb` | 13 cas dans `test.php`, tous OK : Ylang 2/1 refus capacité, Vanille 2/4 accepté, 2/5 refus, 0/1 refus adulte, 31 nuits refus, 30 nuits accepté, refus cumulés | Pour réaliser les essais, j'ai créé `test.php` avec Claude au lieu d'attendre les routes et le travail de mon binôme, car la fonctionnalité est très courte. |
 | 2 | | | | | | |
 | 3 | | | | | | |
 
