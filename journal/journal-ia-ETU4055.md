@@ -19,11 +19,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-<<<<<<<< HEAD:journal/journal-ia-ETU4055.md
 | 1 | 13h41 | copilot | pourquoi le resultat affiche 0 ? | gardee | DevisController | | |
-========
-| 1 | 13h24 | claude , sonnet 5.5 | demande: creer moi une test.php pour tester ma methode| reponse gardee | test.php | terminal et lecture | fa848eb |
->>>>>>>> c8917154a8689b511a7f2ecf9ee4e1fe8d22059a:journal/journal-ia-ETU3940.md
 | 2 | | | | | | | |
 | 3 | | | | | | | |
 
