@@ -33,12 +33,12 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|
 | 1 | `1768192`, `87875e0` (R1, R2 de Giovanni) | R2 correct : bornes `<` et `>` (départ = arrivée accepté), statut `CONFIRMEE`, fermetures, réservation à ignorer, paramètres liés. R1 à corriger : `date_create` accepte `2027-02-30` et `2027-2-5`, utiliser `Dates::lire` ; l'arrivée dans le passé n'est pas refusée. | `776f41a` (garde-fou dans `Sejour` contre les dates fausses) |
 | 2 | `be1573f`, `8e306af`, `71a6c09` (R5, R6, R7 de Giovanni) | R5, R6 et R7 corrects : les exemples A, E et H du sujet passent (saison par nuit, passage décembre-janvier, week-end, 5 nuits à Noël, 3 nuits en haute saison). À améliorer : le calcul du prix d'une nuit et les saisons sont dans le contrôleur, mélangés avec la requête SQL ; un `Tarif` à part serait testable seul. | À renseigner après le commit |
-| 3 | | | |
+| 3 | `1eefdd8`, `7805ab3` (R13, R14 de Giovanni) | `annuler` suit bien la table de décision : pénalité arrondie à 0,5 vers le haut, `max(0, …)` pour le remboursement et le reste dû, seule la nuit d'arrivée décide de la haute saison, refus pour réservation inconnue, déjà annulée ou séjour terminé. Le `UPDATE … WHERE statut = 'CONFIRMEE'` avec contrôle de `rowCount()` protège aussi contre deux annulations simultanées. À améliorer : les seuils (28/14/4 et 14/7/2) sont écrits en ternaires dans la méthode, des constantes seraient plus lisibles ; l'annulation est dans `DevisController`, une classe `Annulation` à part serait plus claire. | À renseigner après le commit |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
+| 1 | `niveau-1` | `776f41a` |
+| 2 | `niveau-2` | `ccfcbf0` |
 | 3 | `niveau-3` | |

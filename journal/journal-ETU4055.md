@@ -33,11 +33,12 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|
 | 1 | `fa848eb` (R3, R4 de Harena) | Capacité (arrondi avec `intdiv`), durée et adulte corrects, refus cumulés, 13 essais OK. À améliorer : un nombre d'enfants négatif n'est pas refusé, messages sans accents, plantage si la date est fausse (garde-fou ajouté depuis). | `776f41a` (garde-fou dans `Sejour`) |
 | 2 | `e88bd59` (R8 à R12 de Harena) | Remises (durée, fidélité, plus forte, égalité = durée), taxe sur 7 nuits et acompte (millier supérieur, net entier à moins de 7 jours) corrects : les exemples A à H du sujet passent, sans `float`. À améliorer : seuils et pourcentages écrits dans les méthodes (des constantes seraient plus lisibles), et aucun test pour une date du jour postérieure à l'arrivée. | À renseigner après le commit |
+| 3 | `3468b19` (R15 de Harena) | `Reservation::reserver` est correcte : `BEGIN IMMEDIATE` avant tout, contrôles et devis refaits sous verrou, `COMMIT` ou `ROLLBACK` dans tous les cas, avec un indicateur `$termine` car `inTransaction()` est faux après `exec('BEGIN')`. `concurrence.php` prouve le résultat (2 réservations sans verrou, 1 avec). À améliorer : toute `PDOException` au `BEGIN` donne le même message « un autre client réserve », même si la cause est autre ; et le délai d'attente par défaut de SQLite (60 s) n'est pas réglé. | À renseigner après le commit |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
+| 1 | `niveau-1` | `776f41a` |
+| 2 | `niveau-2` | `ccfcbf0` |
 | 3 | `niveau-3` | |
